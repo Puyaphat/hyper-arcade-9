@@ -1,0 +1,1786 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HYPER ARCADE 9 — 9 มินิเกมสายสปีด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Kanit:wght@300;400;600;700;800&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #07080f;
+      --bg-surface: rgba(16, 20, 38, 0.72);
+      --bg-card: rgba(22, 27, 50, 0.65);
+      --border-glow: rgba(0, 243, 255, 0.25);
+      --cyan: #00f3ff;
+      --pink: #ff007f;
+      --purple: #9d4edd;
+      --yellow: #ffbe0b;
+      --green: #06d6a0;
+      --red: #ff3b30;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Kanit', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    /* Animated 3D Cyber Grid Background */
+    .cyber-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(157, 78, 221, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(0, 243, 255, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 50%, #0b0e1d 0%, #05060b 100%);
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: -50%;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(0, 243, 255, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 243, 255, 0.06) 1px, transparent 1px);
+      background-size: 48px 48px;
+      transform: perspective(600px) rotateX(45deg);
+      animation: gridMove 14s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes gridMove {
+      0% { transform: perspective(600px) rotateX(45deg) translateY(0); }
+      100% { transform: perspective(600px) rotateX(45deg) translateY(48px); }
+    }
+
+    /* Screen Shake Effect */
+    .shake {
+      animation: screenShake 0.25s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes screenShake {
+      10%, 90% { transform: translate3d(-2px, 1px, 0); }
+      20%, 80% { transform: translate3d(3px, -2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+      40%, 60% { transform: translate3d(4px, -1px, 0); }
+    }
+
+    /* Top HUD Bar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(9, 12, 24, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(0, 243, 255, 0.18);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--pink));
+      display: grid;
+      place-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 20px;
+      color: #05060b;
+      box-shadow: 0 0 20px rgba(0, 243, 255, 0.45);
+    }
+
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.25rem;
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, #fff, var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+      margin-top: -2px;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .stat-pill span.val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .xp-bar-wrap {
+      width: 70px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .xp-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      transition: width 0.35s ease;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-neon {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-random {
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.4);
+    }
+    .btn-random:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 26px rgba(255, 0, 127, 0.7);
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 9px 12px;
+    }
+    .btn-icon:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Combo Fever Strip */
+    .fever-strip {
+      height: 4px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+    .fever-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow), var(--pink));
+      box-shadow: 0 0 12px var(--yellow);
+      transition: width 0.2s ease;
+    }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Hub Grid */
+    .hub-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .hub-header h1 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .hub-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 20px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .game-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, var(--accent, rgba(0,243,255,0.18)), transparent 65%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .game-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--cyan);
+      box-shadow: 0 12px 30px -10px rgba(0, 243, 255, 0.35);
+    }
+    .game-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      position: relative;
+      z-index: 1;
+    }
+
+    .game-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 1.75rem;
+    }
+
+    .medal-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-muted);
+    }
+    .medal-gold { color: #ffd166; border-color: rgba(255, 209, 102, 0.5); background: rgba(255, 209, 102, 0.12); }
+    .medal-silver { color: #e2e8f0; border-color: rgba(226, 232, 240, 0.45); background: rgba(226, 232, 240, 0.1); }
+    .medal-bronze { color: #f4a261; border-color: rgba(244, 162, 97, 0.45); background: rgba(244, 162, 97, 0.1); }
+
+    .card-body {
+      position: relative;
+      z-index: 1;
+    }
+    .card-tag {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin: 2px 0 4px;
+    }
+    .card-desc {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .card-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 0.82rem;
+    }
+    .best-score {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--yellow);
+      font-weight: 700;
+    }
+    .play-cta {
+      color: var(--cyan);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Active Game Arena */
+    .arena-view {
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeUp 0.25s ease;
+    }
+    .arena-view.active {
+      display: flex;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .arena-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 18px;
+      padding: 12px 18px;
+    }
+
+    .arena-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .arena-metrics {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .metric-box {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 6px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      min-width: 82px;
+    }
+    .metric-label {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+    .metric-val.combo { color: var(--yellow); }
+    .metric-val.timer { color: var(--pink); }
+
+    .stage-box {
+      position: relative;
+      width: 100%;
+      min-height: 460px;
+      background: rgba(11, 15, 29, 0.82);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(0, 243, 255, 0.22);
+      border-radius: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(0, 243, 255, 0.04);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* Countdown & Game Over Overlays */
+    .overlay-screen {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 8, 15, 0.88);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 16px;
+    }
+    .overlay-screen.active {
+      display: flex;
+    }
+
+    .countdown-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 5rem;
+      font-weight: 900;
+      color: var(--cyan);
+      text-shadow: 0 0 30px var(--cyan);
+      animation: popScale 0.35s ease;
+    }
+    @keyframes popScale {
+      0% { transform: scale(0.4); opacity: 0; }
+      70% { transform: scale(1.15); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    .result-score {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--cyan), var(--yellow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    /* Game-specific components */
+    /* Game 1: Color Match */
+    .stroop-word {
+      font-size: clamp(2.8rem, 6vw, 4.5rem);
+      font-weight: 900;
+      margin: 16px 0 28px;
+      letter-spacing: 2px;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.6);
+    }
+    .stroop-btns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(130px, 180px));
+      gap: 14px;
+    }
+    .stroop-btn {
+      padding: 16px;
+      border-radius: 16px;
+      border: 2px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+      font-family: 'Kanit', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .stroop-btn:active { transform: scale(0.94); }
+
+    /* Game 2: Whack-a-Bolt */
+    .mole-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 105px);
+      gap: 14px;
+    }
+    .mole-hole {
+      width: 105px;
+      height: 105px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px solid rgba(255, 255, 255, 0.09);
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .mole-hole.active {
+      background: rgba(0, 243, 255, 0.18);
+      border-color: var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 243, 255, 0.45);
+      transform: scale(1.05);
+    }
+    .mole-hole.bomb {
+      background: rgba(255, 59, 48, 0.2);
+      border-color: var(--red);
+      box-shadow: 0 0 24px rgba(255, 59, 48, 0.45);
+    }
+
+    /* Game 3: Neon Slicer / Reaction Bar */
+    .reflex-pad {
+      width: 100%;
+      max-width: 540px;
+      height: 280px;
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.6rem;
+      font-weight: 800;
+      transition: background 0.15s ease;
+      border: 2px solid rgba(255,255,255,0.14);
+      text-align: center;
+      padding: 20px;
+    }
+    .reflex-wait { background: rgba(255, 59, 48, 0.22); border-color: var(--red); color: #ff8a80; }
+    .reflex-go { background: rgba(6, 214, 160, 0.3); border-color: var(--green); color: #fff; box-shadow: 0 0 40px rgba(6, 214, 160, 0.5); }
+
+    /* Game 5: Memory Flash */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 78px);
+      gap: 10px;
+    }
+    .mem-card {
+      width: 78px;
+      height: 78px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(0, 243, 255, 0.16), rgba(157, 78, 221, 0.16));
+      border: 1px solid rgba(0, 243, 255, 0.3);
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      cursor: pointer;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+    .mem-card.revealed {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--yellow);
+    }
+    .mem-card.matched {
+      background: rgba(6, 214, 160, 0.22);
+      border-color: var(--green);
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    /* Game 7: Number Rush 1-16 */
+    .num-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 76px);
+      gap: 10px;
+    }
+    .num-cell {
+      width: 76px;
+      height: 76px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .num-cell:hover { border-color: var(--cyan); }
+    .num-cell.done {
+      background: rgba(6, 214, 160, 0.2);
+      border-color: var(--green);
+      color: var(--green);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Game 9: Hi-Lo Speedrun */
+    .hilo-card {
+      width: 150px;
+      height: 200px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #18203c, #0d1124);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 3.8rem;
+      font-weight: 900;
+      color: #fff;
+      margin: 12px 0 22px;
+    }
+
+    canvas.game-canvas {
+      border-radius: 18px;
+      background: #060811;
+      border: 1px solid rgba(0, 243, 255, 0.25);
+      max-width: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .hint-bar {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    kbd {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--cyan);
+    }
+
+    /* Confetti Canvas */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    @media (max-width: 600px) {
+      .mole-grid { grid-template-columns: repeat(3, 88px); gap: 10px; }
+      .mole-hole { width: 88px; height: 88px; font-size: 2.1rem; }
+      .num-grid, .mem-grid { grid-template-columns: repeat(4, 66px); gap: 8px; }
+      .num-cell, .mem-card { width: 66px; height: 66px; font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cyber-bg"></div>
+  <div class="cyber-grid"></div>
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Top HUD -->
+  <header>
+    <div class="brand" onclick="goHome()">
+      <div class="brand-logo">9</div>
+      <div>
+        <div class="brand-title">HYPER ARCADE 9</div>
+        <span class="brand-sub">มินิเกมสายสปีด เปลี่ยนไว ไม่ต้องรอโหลด</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill">
+        <span>LV.<strong id="hudLevel" class="val">1</strong></span>
+        <div class="xp-bar-wrap"><div id="hudXpBar" class="xp-bar-fill"></div></div>
+      </div>
+      <div class="stat-pill">
+        <span>🔥 Max Streak: <strong id="hudStreak" class="val">0</strong></span>
+      </div>
+      <div class="stat-pill">
+        <span>🏅 เหรียญ: <strong id="hudMedals" class="val">0/9</strong></span>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <button class="btn-neon btn-random" onclick="launchRandomGame()">
+        ⚡ สุ่มเกมใหม่ทันที
+      </button>
+      <button class="btn-neon btn-icon" id="soundToggleBtn" onclick="toggleSound()" title="เปิด/ปิดเสียง">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <div class="fever-strip">
+    <div class="fever-fill" id="feverBar"></div>
+  </div>
+
+  <main>
+    <!-- Hub View -->
+    <section id="hubView">
+      <div class="hub-header">
+        <h1>เลือกความมันส์ 9 สไตล์ จบไวใน 15–30 วิ!</h1>
+        <p>เบื่อเกมไหนกด <strong>"⚡ สุ่มเกมใหม่ทันที"</strong> ด้านบนเพื่อวาร์ปไปเกมถัดไปได้ตลอดเวลา</p>
+      </div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </section>
+
+    <!-- Arena View -->
+    <section id="arenaView" class="arena-view">
+      <div class="arena-topbar">
+        <div class="arena-info">
+          <button class="btn-neon btn-icon" onclick="goHome()">← กลับหน้าหลัก</button>
+          <div>
+            <h2 id="arenaTitle" style="font-size:1.15rem;">ชื่อเกม</h2>
+            <span id="arenaSubtitle" style="font-size:0.8rem; color:var(--text-muted);">กติกา</span>
+          </div>
+        </div>
+
+        <div class="arena-metrics">
+          <div class="metric-box">
+            <div class="metric-label">คะแนน</div>
+            <div class="metric-val" id="metricScore">0</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">คอมโบ</div>
+            <div class="metric-val combo" id="metricCombo">x1</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">เวลา</div>
+            <div class="metric-val timer" id="metricTimer">20.0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-box" id="stageBox">
+        <div id="gameMount" style="width:100%; display:flex; flex-direction:column; align-items:center; justify-content:center;"></div>
+
+        <!-- Countdown Overlay -->
+        <div class="overlay-screen" id="countdownOverlay">
+          <div style="font-size:1rem; color:var(--cyan); letter-spacing:2px; font-weight:700;">เตรียมตัว!</div>
+          <div class="countdown-num" id="countdownText">3</div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay-screen" id="gameoverOverlay">
+          <div id="resultBadge" class="medal-badge" style="font-size:1rem; padding:6px 16px;">จบเกม!</div>
+          <div style="font-size:1.1rem; color:var(--text-muted);">คะแนนรอบนี้</div>
+          <div class="result-score" id="finalScoreText">0</div>
+          <div id="finalBestText" style="font-size:0.9rem; color:var(--yellow);">สถิติสูงสุด: 0</div>
+          <div class="result-actions">
+            <button class="btn-neon btn-icon" onclick="restartCurrentGame()">🔄 เล่นอีกครั้ง (<kbd>R</kbd>)</button>
+            <button class="btn-neon btn-random" onclick="launchRandomGame()">⚡ สุ่มเกมถัดไปทันที</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hint-bar" id="arenaHint">
+        เคล็ดลับ: กด <kbd>R</kbd> เพื่อเริ่มรอบใหม่ทันที หรือกด <kbd>Space</kbd> เพื่อสุ่มเกมถัดไป
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ==================== AUDIO SYNTHESIZER (WEB AUDIO API) ====================
+    let soundEnabled = true;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.12, gainVal = 0.12) {
+      if (!soundEnabled) return;
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function sfxHit(combo = 1) {
+      const base = 360 + Math.min(combo, 15) * 35;
+      playTone(base, 'triangle', 0.11, 0.14);
+      setTimeout(() => playTone(base * 1.25, 'sine', 0.09, 0.09), 40);
+    }
+
+    function sfxMiss() {
+      playTone(150, 'sawtooth', 0.22, 0.15);
+      document.body.classList.remove('shake');
+      void document.body.offsetWidth;
+      document.body.classList.add('shake');
+    }
+
+    function sfxWin() {
+      [523, 659, 784, 1046].forEach((f, i) => {
+        setTimeout(() => playTone(f, 'triangle', 0.18, 0.14), i * 80);
+      });
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundToggleBtn').textContent = soundEnabled ? '🔊' : '🔇';
+    }
+
+    // ==================== CONFETTI PARTICLES ====================
+    const confettiCanvas = document.getElementById('confettiCanvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    function burstConfetti() {
+      const colors = ['#00f3ff', '#ff007f', '#ffbe0b', '#06d6a0', '#9d4edd'];
+      for (let i = 0; i < 75; i++) {
+        particles.push({
+          x: window.innerWidth / 2,
+          y: window.innerHeight / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.7) * 16,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1
+        });
+      }
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.life > 0);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.life -= 0.018;
+        cCtx.globalAlpha = Math.max(0, p.life);
+        cCtx.fillStyle = p.color;
+        cCtx.fillRect(p.x, p.y, p.size, p.size);
+      }
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    // ==================== GAME CATALOG & STATE ====================
+    const GAMES = [
+      {
+        id: 'color_clash',
+        icon: '🎨',
+        tag: 'Focus & Brain',
+        title: '1. กดให้ทันสี (Color Clash)',
+        desc: 'อย่าโดนคำหลอก! กดปุ่มตาม "สีของตัวอักษร" ไม่ใช่คำที่อ่านได้',
+        accent: 'rgba(0, 243, 255, 0.22)',
+        duration: 20,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [80, 150, 230]
+      },
+      {
+        id: 'whack_bolt',
+        icon: '⚡',
+        tag: 'Speed Reflex',
+        title: '2. ทุบสายฟ้า (Whack-a-Bolt)',
+        desc: 'จิ้มสายฟ้า ⚡ ให้ไวที่สุด แต่ห้ามโดนระเบิด 💣 เด็ดขาด!',
+        accent: 'rgba(255, 190, 11, 0.22)',
+        duration: 20,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [100, 180, 260]
+      },
+      {
+        id: 'cyber_slice',
+        icon: '🗡️',
+        tag: 'Swipe Action',
+        title: '3. ฟันบล็อกกลางอากาศ (Neon Slice)',
+        desc: 'ลากเมาส์หรือนิ้วฟันคอร์พลังงานที่ลอยขึ้นมา ระวังลูกหนามสีแดง!',
+        accent: 'rgba(255, 0, 127, 0.22)',
+        duration: 22,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [90, 170, 250]
+      },
+      {
+        id: 'ms_reflex',
+        icon: '⏱️',
+        tag: 'Pure Reaction',
+        title: '4. ปฏิกิริยาเสี้ยววิ (MS Reflex)',
+        desc: 'รอจอเปลี่ยนเป็นสีเขียวแล้วกดทันที! วัดความไวระดับมิลลิวินาที (3 รอบ)',
+        accent: 'rgba(6, 214, 160, 0.22)',
+        duration: 99,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [180, 240, 285]
+      },
+      {
+        id: 'flash_pair',
+        icon: '🃏',
+        tag: 'Short Memory',
+        title: '5. จับคู่ภาพสายฟ้า (Flash Pair)',
+        desc: 'จำตำแหน่งไอคอนใน 1.5 วินาทีแรก แล้วเปิดจับคู่ให้ครบ 6 คู่!',
+        accent: 'rgba(157, 78, 221, 0.24)',
+        duration: 25,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [120, 180, 240]
+      },
+      {
+        id: 'aim_orb',
+        icon: '🎯',
+        tag: 'Aim & Precision',
+        title: '6. ยิงเป้าเคลื่อนที่ (Aim Orb)',
+        desc: 'คลิกยิงเป้าวงกลมเรืองแสงที่เด้งไปมา ยิ่งยิงต่อเนื่องคอมโบยิ่งคูณ!',
+        accent: 'rgba(0, 243, 255, 0.22)',
+        duration: 20,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [100, 180, 270]
+      },
+      {
+        id: 'num_rush',
+        icon: '🔢',
+        tag: 'Visual Scan',
+        title: '7. เรียงเลข 1–16 (Number Rush)',
+        desc: 'กวาดสายตาแล้วกดตัวเลขเรียงจาก 1 ถึง 16 ให้เร็วที่สุด!',
+        accent: 'rgba(255, 190, 11, 0.22)',
+        duration: 25,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [110, 170, 230]
+      },
+      {
+        id: 'neon_dodge',
+        icon: '🚀',
+        tag: 'Survival Dodge',
+        title: '8. ยานหลบอุกกาบาต (Neon Dodge)',
+        desc: 'เลื่อนเมาส์/นิ้ว หรือกดลูกศรซ้าย-ขวา หลบกำแพงเลเซอร์และเก็บดาว!',
+        accent: 'rgba(255, 0, 127, 0.22)',
+        duration: 22,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [100, 180, 260]
+      },
+      {
+        id: 'hilo_blitz',
+        icon: '🎲',
+        tag: 'Gut Instinct',
+        title: '9. เดาสูง-ต่ำสปีดรัน (Hi-Lo Blitz)',
+        desc: 'ไพ่ใบต่อไปจะ "สูงกว่า" หรือ "ต่ำกว่า" ใบปัจจุบัน? เดาให้ไวใน 20 วิ!',
+        accent: 'rgba(6, 214, 160, 0.22)',
+        duration: 20,
+        unit: 'แต้ม',
+        higherIsBetter: true,
+        medals: [90, 160, 240]
+      }
+    ];
+
+    const STORAGE_KEY = 'hyper_arcade_9_save_v1';
+    let saveData = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"xp":0,"maxStreak":0,"best":{}}');
+
+    function persistSave() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData));
+      updateTopHud();
+    }
+
+    function getMedalTier(game, score) {
+      if (!score || score < game.medals[0]) return null;
+      if (score >= game.medals[2]) return 'gold';
+      if (score >= game.medals[1]) return 'silver';
+      return 'bronze';
+    }
+
+    function updateTopHud() {
+      const level = Math.floor(saveData.xp / 250) + 1;
+      const xpProgress = ((saveData.xp % 250) / 250) * 100;
+      document.getElementById('hudLevel').textContent = level;
+      document.getElementById('hudXpBar').style.width = xpProgress + '%';
+      document.getElementById('hudStreak').textContent = saveData.maxStreak;
+
+      let medalCount = 0;
+      GAMES.forEach(g => {
+        if (getMedalTier(g, saveData.best[g.id])) medalCount++;
+      });
+      document.getElementById('hudMedals').textContent = `${medalCount}/9`;
+    }
+
+    function renderHub() {
+      const grid = document.getElementById('gamesGrid');
+      grid.innerHTML = '';
+      GAMES.forEach(game => {
+        const best = saveData.best[game.id] || 0;
+        const tier = getMedalTier(game, best);
+        let medalHtml = `<span class="medal-badge">ยังไม่มีเหรียญ</span>`;
+        if (tier === 'gold') medalHtml = `<span class="medal-badge medal-gold">🥇 GOLD</span>`;
+        if (tier === 'silver') medalHtml = `<span class="medal-badge medal-silver">🥈 SILVER</span>`;
+        if (tier === 'bronze') medalHtml = `<span class="medal-badge medal-bronze">🥉 BRONZE</span>`;
+
+        const card = document.createElement('div');
+        card.className = 'game-card';
+        card.style.setProperty('--accent', game.accent);
+        card.onclick = () => openGame(game.id);
+        card.innerHTML = `
+          <div class="card-top">
+            <div class="game-icon">${game.icon}</div>
+            ${medalHtml}
+          </div>
+          <div class="card-body">
+            <div class="card-tag">${game.tag}</div>
+            <div class="card-title">${game.title}</div>
+            <div class="card-desc">${game.desc}</div>
+          </div>
+          <div class="card-footer">
+            <span class="best-score">🏆 สถิติ: ${best} ${game.unit}</span>
+            <span class="play-cta">เล่นเลย →</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // ==================== ARENA CONTROLLER ====================
+    let activeGame = null;
+    let score = 0;
+    let combo = 1;
+    let timeLeft = 20;
+    let gameLoopTimer = null;
+    let gameCleanup = null;
+    let isPlaying = false;
+
+    function cleanupCurrentGame() {
+      isPlaying = false;
+      clearInterval(gameLoopTimer);
+      if (typeof gameCleanup === 'function') {
+        gameCleanup();
+        gameCleanup = null;
+      }
+      document.getElementById('feverBar').style.width = '0%';
+    }
+
+    function goHome() {
+      cleanupCurrentGame();
+      activeGame = null;
+      document.getElementById('arenaView').classList.remove('active');
+      document.getElementById('hubView').style.display = 'block';
+      renderHub();
+    }
+
+    function launchRandomGame() {
+      const pool = activeGame ? GAMES.filter(g => g.id !== activeGame.id) : GAMES;
+      const next = pool[Math.floor(Math.random() * pool.length)];
+      openGame(next.id);
+    }
+
+    function restartCurrentGame() {
+      if (activeGame) openGame(activeGame.id);
+    }
+
+    function addScore(pts) {
+      const gained = Math.round(pts * (1 + (combo - 1) * 0.15));
+      score += gained;
+      combo++;
+      if (combo - 1 > saveData.maxStreak) {
+        saveData.maxStreak = combo - 1;
+      }
+      sfxHit(combo);
+      updateArenaHud();
+    }
+
+    function penalize(pts = 0) {
+      score = Math.max(0, score - pts);
+      combo = 1;
+      sfxMiss();
+      updateArenaHud();
+    }
+
+    function updateArenaHud() {
+      document.getElementById('metricScore').textContent = score;
+      document.getElementById('metricCombo').textContent = 'x' + combo;
+      document.getElementById('metricTimer').textContent = timeLeft > 90 ? '3 รอบ' : Math.max(0, timeLeft).toFixed(1);
+      const feverPct = Math.min(100, (combo - 1) * 12.5);
+      document.getElementById('feverBar').style.width = feverPct + '%';
+    }
+
+    function openGame(gameId) {
+      cleanupCurrentGame();
+      activeGame = GAMES.find(g => g.id === gameId);
+      score = 0;
+      combo = 1;
+      timeLeft = activeGame.duration;
+
+      document.getElementById('hubView').style.display = 'none';
+      document.getElementById('arenaView').classList.add('active');
+      document.getElementById('arenaTitle').textContent = `${activeGame.icon} ${activeGame.title}`;
+      document.getElementById('arenaSubtitle').textContent = activeGame.desc;
+      document.getElementById('gameoverOverlay').classList.remove('active');
+      updateArenaHud();
+
+      // Fast 3-2-1 Countdown
+      const cdOverlay = document.getElementById('countdownOverlay');
+      const cdText = document.getElementById('countdownText');
+      cdOverlay.classList.add('active');
+      let count = 3;
+      cdText.textContent = count;
+      playTone(440, 'sine', 0.08, 0.1);
+
+      const cdInterval = setInterval(() => {
+        count--;
+        if (count > 0) {
+          cdText.textContent = count;
+          playTone(440 + (3 - count) * 110, 'sine', 0.08, 0.1);
+        } else {
+          clearInterval(cdInterval);
+          cdOverlay.classList.remove('active');
+          playTone(880, 'triangle', 0.14, 0.14);
+          startGameplay(activeGame);
+        }
+      }, 340);
+    }
+
+    function endGame() {
+      if (!isPlaying) return;
+      cleanupCurrentGame();
+
+      const prevBest = saveData.best[activeGame.id] || 0;
+      const isNewRecord = score > prevBest;
+      if (isNewRecord) {
+        saveData.best[activeGame.id] = score;
+      }
+      saveData.xp += Math.max(15, Math.round(score / 3));
+      persistSave();
+
+      const tier = getMedalTier(activeGame, score);
+      const badge = document.getElementById('resultBadge');
+      badge.className = 'medal-badge';
+      if (tier === 'gold') {
+        badge.classList.add('medal-gold');
+        badge.textContent = '🥇 เหรียญทอง! สุดยอดความไว';
+      } else if (tier === 'silver') {
+        badge.classList.add('medal-silver');
+        badge.textContent = '🥈 เหรียญเงิน! มือไวมาก';
+      } else if (tier === 'bronze') {
+        badge.classList.add('medal-bronze');
+        badge.textContent = '🥉 เหรียญทองแดง! ผ่านเกณฑ์';
+      } else {
+        badge.textContent = isNewRecord ? '✨ สถิติใหม่!' : '⚡ จบรอบแล้ว!';
+      }
+
+      document.getElementById('finalScoreText').textContent = `${score} ${activeGame.unit}`;
+      document.getElementById('finalBestText').textContent = isNewRecord
+        ? `🎉 ทำลายสถิติเดิม! (เดิม ${prevBest})`
+        : `🏆 สถิติสูงสุดของคุณ: ${Math.max(prevBest, score)} ${activeGame.unit}`;
+
+      document.getElementById('gameoverOverlay').classList.add('active');
+      sfxWin();
+      if (isNewRecord || tier) burstConfetti();
+    }
+
+    function startGameplay(game) {
+      isPlaying = true;
+      const mount = document.getElementById('gameMount');
+      mount.innerHTML = '';
+
+      if (game.duration < 90) {
+        gameLoopTimer = setInterval(() => {
+          timeLeft -= 0.1;
+          updateArenaHud();
+          if (timeLeft <= 0) {
+            timeLeft = 0;
+            updateArenaHud();
+            endGame();
+          }
+        }, 100);
+      }
+
+      switch (game.id) {
+        case 'color_clash': initColorClash(mount); break;
+        case 'whack_bolt': initWhackBolt(mount); break;
+        case 'cyber_slice': initCyberSlice(mount); break;
+        case 'ms_reflex': initMsReflex(mount); break;
+        case 'flash_pair': initFlashPair(mount); break;
+        case 'aim_orb': initAimOrb(mount); break;
+        case 'num_rush': initNumRush(mount); break;
+        case 'neon_dodge': initNeonDodge(mount); break;
+        case 'hilo_blitz': initHiLoBlitz(mount); break;
+      }
+    }
+
+    // ==================== 1. COLOR CLASH ====================
+    function initColorClash(mount) {
+      const palette = [
+        { name: 'สีฟ้า', hex: '#00f3ff' },
+        { name: 'สีชมพู', hex: '#ff007f' },
+        { name: 'สีเหลือง', hex: '#ffbe0b' },
+        { name: 'สีเขียว', hex: '#06d6a0' }
+      ];
+      let targetColor = null;
+
+      mount.innerHTML = `
+        <div style="font-size:0.9rem; color:var(--text-muted);">เลือกปุ่มที่ตรงกับ <strong>"สีของตัวอักษร"</strong></div>
+        <div id="stroopWord" class="stroop-word">สีฟ้า</div>
+        <div id="stroopBtns" class="stroop-btns"></div>
+      `;
+
+      const wordEl = document.getElementById('stroopWord');
+      const btnsEl = document.getElementById('stroopBtns');
+
+      function nextRound() {
+        const textObj = palette[Math.floor(Math.random() * palette.length)];
+        targetColor = palette[Math.floor(Math.random() * palette.length)];
+        wordEl.textContent = textObj.name;
+        wordEl.style.color = targetColor.hex;
+
+        const shuffled = [...palette].sort(() => Math.random() - 0.5);
+        btnsEl.innerHTML = '';
+        shuffled.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'stroop-btn';
+          btn.textContent = c.name;
+          btn.onclick = () => {
+            if (!isPlaying) return;
+            if (c.hex === targetColor.hex) {
+              addScore(15);
+            } else {
+              penalize(10);
+            }
+            nextRound();
+          };
+          btnsEl.appendChild(btn);
+        });
+      }
+      nextRound();
+    }
+
+    // ==================== 2. WHACK-A-BOLT ====================
+    function initWhackBolt(mount) {
+      mount.innerHTML = `<div class="mole-grid" id="moleGrid"></div>`;
+      const grid = document.getElementById('moleGrid');
+      const holes = [];
+      for (let i = 0; i < 9; i++) {
+        const h = document.createElement('div');
+        h.className = 'mole-hole';
+        h.dataset.state = 'empty';
+        h.onclick = () => {
+          if (!isPlaying) return;
+          if (h.dataset.state === 'bolt') {
+            h.dataset.state = 'empty';
+            h.className = 'mole-hole';
+            h.textContent = '';
+            addScore(15);
+          } else if (h.dataset.state === 'bomb') {
+            h.dataset.state = 'empty';
+            h.className = 'mole-hole';
+            h.textContent = '💥';
+            penalize(20);
+          }
+        };
+        grid.appendChild(h);
+        holes.push(h);
+      }
+
+      const spawner = setInterval(() => {
+        if (!isPlaying) return;
+        holes.forEach(h => {
+          if (Math.random() < 0.45) {
+            h.dataset.state = 'empty';
+            h.className = 'mole-hole';
+            h.textContent = '';
+          }
+        });
+        const idx = Math.floor(Math.random() * 9);
+        const isBomb = Math.random() < 0.25;
+        holes[idx].dataset.state = isBomb ? 'bomb' : 'bolt';
+        holes[idx].className = 'mole-hole ' + (isBomb ? 'bomb' : 'active');
+        holes[idx].textContent = isBomb ? '💣' : '⚡';
+      }, 480);
+
+      gameCleanup = () => clearInterval(spawner);
+    }
+
+    // ==================== 3. NEON SLICE ====================
+    function initCyberSlice(mount) {
+      mount.innerHTML = `<canvas id="sliceCanvas" class="game-canvas" width="640" height="380"></canvas>`;
+      const canvas = document.getElementById('sliceCanvas');
+      const ctx = canvas.getContext('2d');
+      let targets = [];
+      let trail = [];
+      let pointerDown = false;
+      let animId;
+
+      function spawnObj() {
+        const isBomb = Math.random() < 0.22;
+        targets.push({
+          x: 80 + Math.random() * (canvas.width - 160),
+          y: canvas.height + 25,
+          vx: (Math.random() - 0.5) * 4,
+          vy: -(9.5 + Math.random() * 3.5),
+          r: 26,
+          isBomb,
+          sliced: false
+        });
+      }
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+
+      function handleMove(e) {
+        if (!isPlaying) return;
+        const pos = getPos(e);
+        trail.push({ x: pos.x, y: pos.y, life: 1 });
+        if (trail.length > 14) trail.shift();
+
+        targets.forEach(t => {
+          if (!t.sliced && Math.hypot(pos.x - t.x, pos.y - t.y) < t.r + 10) {
+            t.sliced = true;
+            if (t.isBomb) penalize(20);
+            else addScore(15);
+          }
+        });
+      }
+
+      canvas.addEventListener('mousemove', handleMove);
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e); }, { passive: false });
+
+      const spawnTimer = setInterval(() => { if (isPlaying) spawnObj(); }, 550);
+      spawnObj();
+
+      function loop() {
+        if (!isPlaying) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        targets.forEach(t => {
+          t.x += t.vx;
+          t.y += t.vy;
+          t.vy += 0.24;
+          if (!t.sliced) {
+            ctx.beginPath();
+            ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2);
+            ctx.fillStyle = t.isBomb ? 'rgba(255,59,48,0.28)' : 'rgba(0,243,255,0.25)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = t.isBomb ? '#ff3b30' : '#00f3ff';
+            ctx.stroke();
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(t.isBomb ? '💣' : '💎', t.x, t.y);
+          }
+        });
+        targets = targets.filter(t => t.y < canvas.height + 60 && !t.sliced);
+
+        // Draw blade trail
+        if (trail.length > 1) {
+          ctx.beginPath();
+          ctx.moveTo(trail[0].x, trail[0].y);
+          for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i].x, trail[i].y);
+          ctx.strokeStyle = '#ff007f';
+          ctx.lineWidth = 5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+        trail.forEach(p => p.life -= 0.1);
+        trail = trail.filter(p => p.life > 0);
+
+        animId = requestAnimationFrame(loop);
+      }
+      loop();
+
+      gameCleanup = () => {
+        clearInterval(spawnTimer);
+        cancelAnimationFrame(animId);
+      };
+    }
+
+    // ==================== 4. MS REFLEX ====================
+    function initMsReflex(mount) {
+      let round = 1;
+      let state = 'wait'; // wait | ready | done
+      let startTime = 0;
+      let waitTimeout = null;
+
+      mount.innerHTML = `
+        <div id="reflexRoundInfo" style="margin-bottom:12px; color:var(--cyan); font-weight:700;">รอบที่ 1 / 3</div>
+        <div id="reflexPad" class="reflex-pad reflex-wait">รอให้เปลี่ยนเป็นสีเขียว...</div>
+      `;
+
+      const pad = document.getElementById('reflexPad');
+      const roundInfo = document.getElementById('reflexRoundInfo');
+
+      function setupRound() {
+        if (!isPlaying) return;
+        state = 'wait';
+        roundInfo.textContent = `รอบที่ ${round} / 3`;
+        pad.className = 'reflex-pad reflex-wait';
+        pad.innerHTML = 'รอสีเขียว... อย่าเพิ่งกด!';
+        const delay = 1100 + Math.random() * 2000;
+        waitTimeout = setTimeout(() => {
+          if (!isPlaying) return;
+          state = 'ready';
+          startTime = performance.now();
+          pad.className = 'reflex-pad reflex-go';
+          pad.innerHTML = 'กดเลยตอนนี้!! ⚡';
+          playTone(720, 'sine', 0.08, 0.12);
+        }, delay);
+      }
+
+      pad.onmousedown = pad.ontouchstart = (e) => {
+        e.preventDefault();
+        if (!isPlaying) return;
+        if (state === 'wait') {
+          clearTimeout(waitTimeout);
+          sfxMiss();
+          pad.innerHTML = 'กดเร็วไป! เริ่มรอบนี้ใหม่...';
+          setTimeout(setupRound, 700);
+        } else if (state === 'ready') {
+          state = 'done';
+          const ms = Math.round(performance.now() - startTime);
+          const pts = Math.max(20, Math.round(120 - ms / 4.5));
+          addScore(pts);
+          pad.className = 'reflex-pad';
+          pad.innerHTML = `<div style="font-size:2.4rem; color:var(--cyan);">${ms} ms</div><div style="font-size:1rem; color:var(--yellow);">+${pts} แต้ม</div>`;
+
+          if (round >= 3) {
+            setTimeout(endGame, 750);
+          } else {
+            round++;
+            setTimeout(setupRound, 800);
+          }
+        }
+      };
+
+      setupRound();
+      gameCleanup = () => clearTimeout(waitTimeout);
+    }
+
+    // ==================== 5. FLASH PAIR ====================
+    function initFlashPair(mount) {
+      const icons = ['🚀', '⚡', '💎', '🔥', '🎮', '👾'];
+      let deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      let flipped = [];
+      let matchedCount = 0;
+      let locked = true;
+
+      mount.innerHTML = `<div class="mem-grid" id="memGrid"></div>`;
+      const grid = document.getElementById('memGrid');
+
+      const cards = deck.map((icon, idx) => {
+        const el = document.createElement('div');
+        el.className = 'mem-card revealed';
+        el.textContent = icon;
+        el.onclick = () => {
+          if (!isPlaying || locked || el.classList.contains('revealed') || el.classList.contains('matched')) return;
+          el.classList.add('revealed');
+          el.textContent = icon;
+          flipped.push({ el, icon });
+
+          if (flipped.length === 2) {
+            locked = true;
+            const [a, b] = flipped;
+            if (a.icon === b.icon) {
+              a.el.classList.add('matched');
+              b.el.classList.add('matched');
+              addScore(30);
+              matchedCount++;
+              flipped = [];
+              locked = false;
+              if (matchedCount === icons.length) {
+                addScore(Math.round(timeLeft * 4));
+                setTimeout(endGame, 300);
+              }
+            } else {
+              setTimeout(() => {
+                a.el.classList.remove('revealed');
+                b.el.classList.remove('revealed');
+                a.el.textContent = '?';
+                b.el.textContent = '?';
+                combo = 1;
+                updateArenaHud();
+                flipped = [];
+                locked = false;
+              }, 380);
+            }
+          }
+        };
+        grid.appendChild(el);
+        return el;
+      });
+
+      const previewTimer = setTimeout(() => {
+        cards.forEach(c => {
+          c.classList.remove('revealed');
+          c.textContent = '?';
+        });
+        locked = false;
+      }, 1400);
+
+      gameCleanup = () => clearTimeout(previewTimer);
+    }
+
+    // ==================== 6. AIM ORB ====================
+    function initAimOrb(mount) {
+      mount.innerHTML = `<canvas id="aimCanvas" class="game-canvas" width="640" height="380"></canvas>`;
+      const canvas = document.getElementById('aimCanvas');
+      const ctx = canvas.getContext('2d');
+      let animId;
+
+      let orb = { x: 320, y: 190, r: 30, vx: 3.5, vy: 2.8 };
+
+      function relocateOrb() {
+        orb.r = Math.max(18, 32 - combo * 0.8);
+        orb.x = 50 + Math.random() * (canvas.width - 100);
+        orb.y = 50 + Math.random() * (canvas.height - 100);
+        const speed = 3.2 + Math.min(combo * 0.35, 5);
+        const angle = Math.random() * Math.PI * 2;
+        orb.vx = Math.cos(angle) * speed;
+        orb.vy = Math.sin(angle) * speed;
+      }
+
+      canvas.onmousedown = canvas.ontouchstart = (e) => {
+        e.preventDefault();
+        if (!isPlaying) return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        const x = (cx - rect.left) * (canvas.width / rect.width);
+        const y = (cy - rect.top) * (canvas.height / rect.height);
+
+        if (Math.hypot(x - orb.x, y - orb.y) <= orb.r + 12) {
+          addScore(15);
+          relocateOrb();
+        } else {
+          penalize(5);
+        }
+      };
+
+      function loop() {
+        if (!isPlaying) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        orb.x += orb.vx;
+        orb.y += orb.vy;
+        if (orb.x < orb.r || orb.x > canvas.width - orb.r) orb.vx *= -1;
+        if (orb.y < orb.r || orb.y > canvas.height - orb.r) orb.vy *= -1;
+
+        // Outer glow
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 243, 255, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#00f3ff';
+        ctx.stroke();
+
+        // Inner bullseye
+        ctx.beginPath();
+        ctx.arc(orb.x, orb.y, orb.r * 0.4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ff007f';
+        ctx.fill();
+
+        animId = requestAnimationFrame(loop);
+      }
+      loop();
+      gameCleanup = () => cancelAnimationFrame(animId);
+    }
+
+    // ==================== 7. NUMBER RUSH 1-16 ====================
+    function initNumRush(mount) {
+      let nextNum = 1;
+      const nums = Array.from({ length: 16 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+
+      mount.innerHTML = `
+        <div style="margin-bottom:12px; font-size:0.95rem;">เลขถัดไปที่ต้องกด: <strong id="nextNumTarget" style="color:var(--yellow); font-size:1.4rem; font-family:'Orbitron';">1</strong></div>
+        <div class="num-grid" id="numGrid"></div>
+      `;
+
+      const grid = document.getElementById('numGrid');
+      const targetLabel = document.getElementById('nextNumTarget');
+
+      nums.forEach(n => {
+        const btn = document.createElement('button');
+        btn.className = 'num-cell';
+        btn.textContent = n;
+        btn.onclick = () => {
+          if (!isPlaying) return;
+          if (n === nextNum) {
+            btn.classList.add('done');
+            addScore(12);
+            nextNum++;
+            if (nextNum > 16) {
+              addScore(Math.round(timeLeft * 5));
+              setTimeout(endGame, 250);
+            } else {
+              targetLabel.textContent = nextNum;
+            }
+          } else {
+            penalize(5);
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // ==================== 8. NEON DODGE ====================
+    function initNeonDodge(mount) {
+      mount.innerHTML = `<canvas id="dodgeCanvas" class="game-canvas" width="520" height="380"></canvas>`;
+      const canvas = document.getElementById('dodgeCanvas');
+      const ctx = canvas.getContext('2d');
+      let animId;
+
+      const player = { x: canvas.width / 2, y: canvas.height - 42, r: 16 };
+      let items = [];
+      let keys = {};
+
+      const onKeyDown = (e) => { keys[e.key] = true; };
+      const onKeyUp = (e) => { keys[e.key] = false; };
+      window.addEventListener('keydown', onKeyDown);
+      window.addEventListener('keyup', onKeyUp);
+
+      function movePointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const x = (cx - rect.left) * (canvas.width / rect.width);
+        player.x = Math.max(player.r, Math.min(canvas.width - player.r, x));
+      }
+      canvas.addEventListener('mousemove', movePointer);
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); movePointer(e); }, { passive: false });
+
+      const spawner = setInterval(() => {
+        if (!isPlaying) return;
+        const isStar = Math.random() < 0.35;
+        items.push({
+          x: 24 + Math.random() * (canvas.width - 48),
+          y: -20,
+          vy: 4.2 + Math.random() * 2.5,
+          r: isStar ? 14 : 18,
+          isStar
+        });
+      }, 360);
+
+      function loop() {
+        if (!isPlaying) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (keys['ArrowLeft'] || keys['a']) player.x = Math.max(player.r, player.x - 6);
+        if (keys['ArrowRight'] || keys['d']) player.x = Math.min(canvas.width - player.r, player.x + 6);
+
+        // Draw ship
+        ctx.beginPath();
+        ctx.moveTo(player.x, player.y - 18);
+        ctx.lineTo(player.x - 16, player.y + 14);
+        ctx.lineTo(player.x + 16, player.y + 14);
+        ctx.closePath();
+        ctx.fillStyle = '#00f3ff';
+        ctx.fill();
+
+        items.forEach(it => {
+          it.y += it.vy;
+          ctx.font = '24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(it.isStar ? '⭐' : '☄️', it.x, it.y);
+
+          if (!it.hit && Math.hypot(it.x - player.x, it.y - player.y) < it.r + player.r - 4) {
+            it.hit = true;
+            if (it.isStar) addScore(20);
+            else penalize(20);
+          }
+        });
+        items = items.filter(it => it.y < canvas.height + 30 && !it.hit);
+
+        animId = requestAnimationFrame(loop);
+      }
+      loop();
+
+      gameCleanup = () => {
+        clearInterval(spawner);
+        cancelAnimationFrame(animId);
+        window.removeEventListener('keydown', onKeyDown);
+        window.removeEventListener('keyup', onKeyUp);
+      };
+    }
+
+    // ==================== 9. HI-LO BLITZ ====================
+    function initHiLoBlitz(mount) {
+      let currentVal = Math.floor(Math.random() * 13) + 1;
+
+      mount.innerHTML = `
+        <div style="font-size:0.9rem; color:var(--text-muted);">เลขถัดไป (1–13) จะ <strong>สูงกว่า</strong> หรือ <strong>ต่ำกว่า</strong>?</div>
+        <div class="hilo-card" id="hiloCard">${currentVal}</div>
+        <div style="display:flex; gap:14px;">
+          <button class="btn-neon" id="btnLower" style="background:rgba(255,0,127,0.22); border:2px solid var(--pink); color:#fff; padding:14px 26px; font-size:1.1rem;">⬇️ ต่ำกว่า</button>
+          <button class="btn-neon" id="btnHigher" style="background:rgba(0,243,255,0.22); border:2px solid var(--cyan); color:#fff; padding:14px 26px; font-size:1.1rem;">⬆️ สูงกว่า</button>
+        </div>
+      `;
+
+      const cardEl = document.getElementById('hiloCard');
+
+      function guess(isHigher) {
+        if (!isPlaying) return;
+        let nextVal = Math.floor(Math.random() * 13) + 1;
+        while (nextVal === currentVal) nextVal = Math.floor(Math.random() * 13) + 1;
+
+        const correct = isHigher ? (nextVal > currentVal) : (nextVal < currentVal);
+        currentVal = nextVal;
+        cardEl.textContent = currentVal;
+
+        if (correct) addScore(15);
+        else penalize(10);
+      }
+
+      document.getElementById('btnLower').onclick = () => guess(false);
+      document.getElementById('btnHigher').onclick = () => guess(true);
+    }
+
+    // ==================== KEYBOARD SHORTCUTS ====================
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'KeyR' && activeGame) {
+        restartCurrentGame();
+      } else if (e.code === 'Space' && activeGame && !isPlaying) {
+        e.preventDefault();
+        launchRandomGame();
+      }
+    });
+
+    // Init
+    updateTopHud();
+    renderHub();
+  </script>
+</body>
+</html>
